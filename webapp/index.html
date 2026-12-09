@@ -48,7 +48,7 @@ textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius
 </head>
 <body>
 <header>
-  <div><h1>OAKTRUST PDF Accessibility &amp; Metadata</h1><div class="sub">Runs on this computer only. Files never leave it.</div></div>
+  <div><h1>OAKTRUST PDF Accessibility &amp; Metadata</h1><div class="sub" id="subtitle">Runs on this computer only. Files never leave it.</div></div>
   <div class="status" id="ai"><span class="dot"></span><span>Checking AI&hellip;</span></div>
 </header>
 <main>
@@ -141,7 +141,7 @@ textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius
     <label for="lang">Document language</label>
     <input type="text" id="lang">
     <p><button id="saveSettings">Save settings</button> <span id="setmsg" class="muted" role="status"></span></p>
-    <p class="muted">Settings apply to files added after saving. The key is stored only on this computer.</p>
+    <p class="muted" id="setnote">Settings apply to files added after saving. The key is stored only on this computer.</p>
     <p><button class="ghost" id="quit">Close the app</button></p>
   </details>
 </main>
@@ -225,6 +225,7 @@ async function loadStatus() {
     if (!document.querySelector("details:not(#batchBox)[open]")) FIELDS.forEach(k => $("#" + k).value = s[k] ?? "");
     $("#keyhint").textContent = s.gemini_key_hint ? "Saved key " + s.gemini_key_hint : "No key saved";
     showBoxes();
+    if (j.hosted) applyHosted();
     let on = false, text;
     if (s.alt_backend === "gemini") {
       on = !j.gemini_error;
@@ -238,6 +239,12 @@ async function loadStatus() {
     }
     $("#ai").innerHTML = `<span class="dot ${on ? "on" : "off"}"></span><span>${esc(text)}</span>`;
   } catch (e) {}
+}
+function applyHosted() {  // shared test server: settings are fixed by whoever runs it
+  $("#subtitle").textContent = "Shared test server. Use public or sample PDFs only; other testers can see the files in the list.";
+  document.querySelectorAll("details:not(#batchBox) select, details:not(#batchBox) input").forEach(el => el.disabled = true);
+  ["#saveSettings", "#clearKey", "#quit"].forEach(sel => $(sel).hidden = true);
+  $("#setnote").textContent = "Settings are fixed on the shared test server.";
 }
 async function saveSettings(extra) {
   const body = Object.assign({}, extra);

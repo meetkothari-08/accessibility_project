@@ -185,11 +185,49 @@ Before uploading, open the output in the free **PAC 2024** checker (axes4, a
 PDF/UA validator) or run Acrobat's Accessibility Full Check. Both are
 independent of this tool.
 
+## Shared test server (Hugging Face Spaces)
+
+For colleagues to test without installing anything, the same app runs as a
+password-protected website on a free Hugging Face Space. Every push to `main`
+on GitHub redeploys it automatically (`.github/workflows/deploy-hf.yml`).
+
+**Set up once**
+
+1. Create a free account at https://huggingface.co, then make an access token
+   at https://huggingface.co/settings/tokens (type **Write**).
+2. In this GitHub repository open *Settings → Secrets and variables → Actions*:
+   - *Secrets* tab → **New repository secret**: name `HF_TOKEN`, value = the token.
+   - *Variables* tab → **New repository variable**: name `HF_SPACE`, value =
+     `<your-hf-username>/oaktrust-accessibility`.
+3. Open the *Actions* tab → **Deploy to Hugging Face Space** → **Run workflow**.
+   This creates the Space and uploads the app.
+4. On the Space page open *Settings → Variables and secrets* and add:
+   - secret `APP_PASSWORD`: the password testers will use (required).
+   - secret `GEMINI_API_KEY`: optional; turns on AI alt text and AI metadata.
+     Without it, alt text comes from captions and metadata from rules.
+5. Wait for the Space to show **Running** (the first build takes a few minutes).
+
+**Give testers** the direct address `https://<your-hf-username>-oaktrust-accessibility.hf.space`
+and the password. The browser asks for a user name and password: any user name works.
+Use the direct address, because the sign-in box does not appear inside the
+Hugging Face page frame.
+
+**Good to know**
+
+- Use public or sample PDFs only: files are stored on Hugging Face's servers,
+  and with a Gemini key, figure crops and page text go to Google's free tier.
+- All testers share one list of files and one queue (files are processed one at a time).
+- Settings are fixed by the Space secrets, and the page cannot close the server.
+- The free Space sleeps after about two days without visitors (the next visit
+  wakes it in about a minute). Restarts and redeploys clear all uploaded files.
+- `serve.py` and the `Dockerfile` can run the same server anywhere Docker runs.
+
 ## Files
 
 ```
 a11y.py              command-line entry point
 launch.pyw           starts the web app (the desktop shortcut runs this)
+serve.py, Dockerfile shared test server (password-protected; see above)
 webapp/              the local web app (upload, review, download)
 webapp/meta_routes.py  the Metadata tab's server side (its own queue)
 pdfmeta/             metadata engine: pdf_text, rules, llm (Ollama/Gemini), postprocess, pipeline

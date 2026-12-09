@@ -3,6 +3,7 @@ and review reports back. Runs only on this computer (127.0.0.1); files never
 leave the machine."""
 from __future__ import annotations
 
+import hmac
 import io
 import json
 import os
@@ -32,8 +33,28 @@ BACKENDS = ("auto", "ollama", "gemini", "caption", "none")
 META_BACKENDS = ("auto", "gemini", "rules")  # Metadata tab: auto = local Ollama if running, else rules
 os.makedirs(DATA, exist_ok=True)
 
+# Hosted mode (shared test server, see serve.py / Dockerfile): password required,
+# settings come from environment variables and cannot be changed in the page,
+# and nobody can shut the server down. Off for the desktop app.
+HOSTED = os.environ.get("PDFA11Y_HOSTED") == "1"
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024 * 1024  # 1 GB per upload
+
+
+@app.before_request
+def _password_gate():
+    if not HOSTED:
+        return None
+    pw = os.environ.get("APP_PASSWORD", "")
+    if not pw:
+        return Response("Server not configured: set the APP_PASSWORD secret.", 503, mimetype="text/plain")
+    auth = request.authorization
+    given = (auth.password or "") if auth else ""
+    if not hmac.compare_digest(given.encode(), pw.encode()):
+        return Response("Password required.", 401, {"WWW-Authenticate": 'Basic realm="OAKTRUST test server"'},
+                        mimetype="text/plain")
+    return None
 
 _lock = threading.Lock()
 _jobs: dict[str, dict] = {}
@@ -79,6 +100,17 @@ def _summary(res):
 
 def settings():
     s = dict(DEFAULTS)
+    if HOSTED:  # fixed by the server's environment variables
+        key = os.environ.get("GEMINI_API_KEY", "").strip()
+        s.update(gemini_api_key=key,
+                 gemini_model=os.environ.get("GEMINI_MODEL", "").strip() or s["gemini_model"],
+                 alt_backend=os.environ.get("ALT_BACKEND", "").strip() or ("gemini" if key else "caption"),
+                 meta_backend=os.environ.get("META_BACKEND", "").strip() or ("gemini" if key else "rules"))
+        if s["alt_backend"] not in BACKENDS:
+            s["alt_backend"] = "caption"
+        if s["meta_backend"] not in META_BACKENDS:
+            s["meta_backend"] = "rules"
+        return s
     try:
         with open(SETTINGS_FILE, encoding="utf-8") as fh:
             s.update({k: v for k, v in json.load(fh).items() if k in DEFAULTS})
@@ -145,7 +177,7 @@ def _public(s):
     """Settings without the API key itself."""
     p = {k: v for k, v in s.items() if k != "gemini_api_key"}
     k = s.get("gemini_api_key", "")
-    p["gemini_key_hint"] = ("…" + k[-4:]) if k else ""
+    p["gemini_key_hint"] = ("set on the server" if HOSTED else "…" + k[-4:]) if k else ""
     return p
 
 
@@ -180,11 +212,13 @@ def status():
         except Exception:
             pass
     gem = _gemini_status(s) if s["alt_backend"] == "gemini" else None
-    return jsonify(ollama=ready, gemini_error=gem, settings=_public(s))
+    return jsonify(ollama=ready, gemini_error=gem, settings=_public(s), hosted=HOSTED)
 
 
 @app.post("/api/settings")
 def save_settings():
+    if HOSTED:
+        return jsonify(error="Settings are fixed on the shared test server."), 403
     s = settings()
     body = request.get_json(force=True) or {}
     for k in DEFAULTS:
@@ -331,6 +365,8 @@ def zip_ready():
 
 @app.post("/api/quit")
 def quit_app():
+    if HOSTED:
+        return jsonify(error="The shared test server cannot be closed from the page."), 403
     threading.Timer(0.5, lambda: os._exit(0)).start()
     return jsonify(ok=True)
 
