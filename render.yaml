@@ -1,0 +1,15 @@
+# Render Blueprint: the shared test server on Render's free plan.
+# Render -> New -> Blueprint -> pick this repository. It asks for the secrets below.
+services:
+  - type: web
+    name: oaktrust-accessibility
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/ping
+    autoDeploy: true
+    envVars:
+      - key: APP_PASSWORD      # required: the password testers enter
+        sync: false
+      - key: GEMINI_API_KEY    # optional: AI alt text and AI metadata (leave empty for captions + rules)
+        sync: false

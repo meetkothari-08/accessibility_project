@@ -44,9 +44,9 @@ app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024 * 1024  # 1 GB per upload
 
 @app.before_request
 def _password_gate():
-    if not HOSTED:
+    if not HOSTED or request.path == "/api/ping":  # ping: the host's health check (returns no data)
         return None
-    pw = os.environ.get("APP_PASSWORD", "")
+    pw =os.environ.get("APP_PASSWORD", "")
     if not pw:
         return Response("Server not configured: set the APP_PASSWORD secret.", 503, mimetype="text/plain")
     auth = request.authorization

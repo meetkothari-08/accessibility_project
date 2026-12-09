@@ -1,4 +1,4 @@
-"""Run the app as a shared test server (Docker / Hugging Face Spaces).
+"""Run the app as a shared test server (Docker / Render).
 
 Unlike launch.pyw (the desktop app, reachable only from this computer), this
 listens on all network interfaces and turns on hosted mode: a password is
@@ -9,7 +9,7 @@ required (APP_PASSWORD) and settings come from environment variables.
                      metadata tab uses rules only
     ALT_BACKEND      optional: gemini / caption / none (default: gemini if a key is set)
     META_BACKEND     optional: gemini / rules (default: gemini if a key is set)
-    PORT             default 7860
+    PORT             default 7860 (Render sets its own)
 """
 import os
 import sys

@@ -1,4 +1,4 @@
-# Shared test server. Hugging Face Spaces builds this automatically;
+# Shared test server. Render builds this automatically (render.yaml);
 # locally: docker build -t oaktrust . && docker run -p 7860:7860 -e APP_PASSWORD=... oaktrust
 FROM python:3.12-slim
 
@@ -7,7 +7,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
  && rm -rf /var/lib/apt/lists/*
 
-# Hugging Face Spaces runs containers as user 1000
+# run as a normal user, not root
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user \
