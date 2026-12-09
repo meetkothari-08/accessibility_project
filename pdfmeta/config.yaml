@@ -1,0 +1,80 @@
+# Settings for the Metadata tab. Edit this file to change behaviour - no code changes needed.
+# The AI engine (local Ollama or Gemini) is chosen in the app's Settings panel.
+
+# The Excel template whose header row (row 1) defines the output columns.
+template: metadata_template.xlsx      # next to this file
+
+# DSpace separator for fields with several values (e.g. two authors).
+multi_value_separator: "||"
+
+ai:
+  max_chars: 12000         # how much PDF text is sent to the model per file
+  timeout_seconds: 600
+
+pdf:
+  front_pages: 6           # title page, abstract, committee page usually sit here
+  back_pages: 2            # licence statements often sit at the end
+
+# Allowed values for dc.type.material.
+types:
+  - Thesis
+  - Dissertation
+  - Journal Article
+  - Conference Paper
+  - Book Chapter
+  - Report
+  - Other
+
+# Your library's rules for the fields that are open to interpretation. These are
+# given to the AI model word for word - adjust them to match your cataloguing practice.
+field_rules:
+  contributors: "for a thesis or dissertation, the advisor / chair (and co-chair) of the committee. For a journal article, leave empty."
+  date: "for a thesis or dissertation, the degree date (month and year) printed on the title page. For an article, the publication date."
+  abstract: "copy the document's abstract word for word and set abstract_is_verbatim to true. If the document has no abstract, write a neutral 2-3 sentence description of its content and set abstract_is_verbatim to false."
+  publisher: "for a thesis or dissertation, the degree-granting university. For an article, the journal's publisher."
+  is_part_of: "for an article, the journal or conference name. For a thesis or dissertation, leave empty."
+  language: "the language the document is written in, as an English word (e.g. English, Spanish)."
+  license_name: "a licence printed in the document, e.g. 'CC BY 4.0'. Empty if none is printed."
+
+# If a PDF states its own Creative Commons licence and it differs from the batch
+# default, use the PDF's licence (and flag the row for review).
+prefer_license_from_pdf: true
+
+# Values used for every file in an upload. Staff can change these in the app
+# (Metadata tab -> Batch settings); their changes are remembered. A column missing from the PDF also falls back to its value here.
+batch_defaults:
+  dc.rights: "Open Access. This article is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0), which permits use, sharing, adaptation, distribution, and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source."
+  dc.rights.uri: "https://creativecommons.org/licenses/by/4.0/"
+  dc.language: "English"
+  dc.publisher: ""
+  dc.relation.ispartof: ""
+  dc.publisher.digital: "Texas A&M University. Libraries"
+  dc.type.material: ""
+  dc.format.mimetype: "application/pdf"
+  dc.format.digitalOrigin: "born digital"
+  dc.format.medium: "Digital"
+  dc.description: "File Converted for Accessibility on {month_year}"   # {month_year} becomes e.g. "Dec 2026"
+
+# Where each template column gets its value.
+#   file.name        - the PDF's file name
+#   extracted.<x>    - read from the PDF (falls back to batch_defaults if not found)
+#   license.text / license.uri - the PDF's own licence when found, else batch default
+#   batch            - always the batch_defaults value
+columns:
+  filename: file.name
+  dc.title: extracted.title
+  dc.contributor: extracted.contributors
+  dc.creator: extracted.creators
+  dc.date.created: extracted.date
+  dc.description.abstract: extracted.abstract
+  dc.publisher: extracted.publisher
+  dc.relation.ispartof: extracted.is_part_of
+  dc.rights: license.text
+  dc.rights.uri: license.uri
+  dc.language: extracted.language
+  dc.publisher.digital: batch
+  dc.type.material: extracted.type
+  dc.format.mimetype: batch
+  dc.format.digitalOrigin: batch
+  dc.format.medium: batch
+  dc.description: batch

@@ -1,0 +1,21 @@
+# Runtime data: uploaded PDFs, results, logs and settings.json (holds API keys)
+jobs/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.deps/
+
+# Secrets
+.env
+*.env
+settings.json
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

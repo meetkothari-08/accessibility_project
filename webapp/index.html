@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OAKTRUST PDF Accessibility &amp; Metadata</title>
+<style>
+:root{--fg:#1d1d1f;--muted:#5f6368;--line:#e2e2e2;--bg:#fff;--soft:#f6f6f4;--ok:#1e7d34;--bad:#b3261e;--warn:#9a6700;--accent:#500000;--accent-soft:#f5eded}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--muted:#a3a3a3;--line:#333;--bg:#161616;--soft:#202020;--ok:#5cc275;--bad:#ff8a80;--warn:#e3b341;--accent:#d9a3a3;--accent-soft:#2a1c1c}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg)}
+header{background:#500000;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650}header .sub{font-size:13px;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:24px 24px 64px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:36px 20px;text-align:center;background:var(--soft);transition:.15s;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{font-size:17px}.muted{color:var(--muted)}
+button,.btn{font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+@media (prefers-color-scheme:dark){button,.btn{color:#161616}}
+button.ghost,.btn.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}.bar h2{font-size:17px;margin:0;margin-right:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.ready{color:var(--ok)}.needs_review{color:var(--warn)}.failed{color:var(--bad)}.queued,.processing{color:var(--muted)}
+.why{font-size:13px;color:var(--muted);margin-top:2px}.acts{display:flex;gap:6px;flex-wrap:wrap}
+.status{font-size:13px;display:flex;gap:8px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:#bbb;display:inline-block}
+.dot.on{background:#5cc275}.dot.off{background:#e3b341}
+details{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 16px}summary{cursor:pointer;font-weight:600}
+label{display:block;margin:10px 0 4px;font-size:14px}select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--fg);min-width:260px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--muted);border-radius:50%;animation:s 1s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.name{font-weight:600;word-break:break-word}
+.warnbox{border-left:3px solid var(--warn);padding:6px 10px;background:var(--soft);font-size:14px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 22px}
+.tabs button{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px;font-size:15px;font-weight:600}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 24px}
+.grid2 input[type=text],.grid2 select,.grid2 textarea{width:100%;min-width:0}
+textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--fg);resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400}
+.OK{color:var(--ok)}.CHECK{color:var(--warn)}.ERROR{color:var(--bad)}
+.detail td{font-size:13.5px;background:var(--soft)}.detail table td,.detail table th{padding:5px 6px}
+.or{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>OAKTRUST PDF Accessibility &amp; Metadata</h1><div class="sub">Runs on this computer only. Files never leave it.</div></div>
+  <div class="status" id="ai"><span class="dot"></span><span>Checking AI&hellip;</span></div>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="t-a11y" aria-controls="tab-a11y" aria-selected="true">1. Make accessible</button>
+    <button role="tab" id="t-meta" aria-controls="tab-meta" aria-selected="false" tabindex="-1">2. Metadata spreadsheet</button>
+  </div>
+  <section id="tab-a11y" role="tabpanel" aria-labelledby="t-a11y">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PDF files to make accessible">
+    <strong>Drop PDF files here</strong><br><span class="muted">or click to choose. You can add many at once; they are processed one after another.</span>
+    <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <div id="upmsg" class="muted" role="status" style="margin-top:8px"></div>
+
+  <div class="bar">
+    <h2>Files</h2>
+    <a class="btn" href="/api/zip?status=ready" id="zipReady">Download all ready (ZIP)</a>
+    <a class="btn ghost" href="/api/zip?status=all">Download all (ZIP)</a>
+  </div>
+  <table>
+    <thead><tr><th>File</th><th>Result</th><th>Score</th><th>Figures</th><th>Actions</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5" class="empty">Loading&hellip;</td></tr></tbody>
+  </table>
+  </section>
+
+  <section id="tab-meta" role="tabpanel" aria-labelledby="t-meta" hidden>
+  <p class="muted" style="margin-top:0">Fills the OAKTRUST metadata template (title, creator, advisor, date, abstract, type&hellip;) from the PDFs.
+    Uncertain cells come back highlighted yellow with a note. <span id="metaEngine"></span></p>
+  <div class="drop" id="mdrop" tabindex="0" role="button" aria-label="Choose PDF files or a zip for the metadata spreadsheet">
+    <strong>Drop PDFs or a .zip of PDFs here</strong><br><span class="muted">or click to choose. One upload = one spreadsheet.</span>
+    <input type="file" id="mfile" accept=".pdf,.zip,application/pdf,application/zip" multiple hidden>
+  </div>
+  <div class="or">
+    <span class="muted">Or use the files from tab 1:</span>
+    <button id="fromReady" class="ghost" type="button">Use ready files (0)</button>
+    <button id="fromAll" class="ghost" type="button">Use all finished files (0)</button>
+  </div>
+  <div id="mupmsg" class="muted" role="status" style="margin-top:8px"></div>
+
+  <details id="batchBox">
+    <summary>Batch settings <span class="hint">(the same for every file in an upload; remembered for next time)</span></summary>
+    <div class="grid2" id="batchFields"></div>
+    <p><button id="saveBatch" type="button">Save as default</button> <button id="resetBatch" class="ghost" type="button">Reset to standard values</button>
+      <span id="batchmsg" class="muted" role="status"></span></p>
+    <p class="hint">Fields marked &ldquo;from PDF&rdquo; are read from each PDF; the value here is used only when the PDF doesn't say.
+      <code>{month_year}</code> becomes the current month, e.g. Dec 2026.</p>
+  </details>
+
+  <div class="bar"><h2>Spreadsheets</h2></div>
+  <table>
+    <thead><tr><th>Upload</th><th>Result</th><th>Files</th><th>Actions</th></tr></thead>
+    <tbody id="mrows"><tr><td colspan="4" class="empty">Loading&hellip;</td></tr></tbody>
+  </table>
+  </section>
+
+  <details>
+    <summary>Settings</summary>
+    <label for="alt_backend">Alt text for figures</label>
+    <select id="alt_backend">
+      <option value="gemini">Google Gemini API (free tier, needs an API key)</option>
+      <option value="auto">Local AI (Ollama) if running, otherwise captions</option>
+      <option value="ollama">Local AI (Ollama) only</option>
+      <option value="caption">Captions only (fast, always flagged for review)</option>
+      <option value="none">None (leave alt text to the reviewer)</option>
+    </select>
+    <div id="gemBox">
+      <p class="warnbox"><strong>Demo use only.</strong> On Gemini's free tier, Google may use what is sent and have people review it.
+        Only the cropped figure images, captions and nearby text are sent, never the whole PDF. Use public or sample documents,
+        not unpublished submissions, until an approved service is chosen.</p>
+      <label for="gemini_api_key">Gemini API key</label>
+      <input type="password" id="gemini_api_key" style="min-width:380px" autocomplete="off" placeholder="Paste key from aistudio.google.com/apikey">
+      <span id="keyhint" class="muted"></span> <button class="ghost" id="clearKey" type="button">Remove key</button>
+      <label for="gemini_model">Gemini model</label>
+      <input type="text" id="gemini_model">
+    </div>
+    <div id="olBox">
+      <label for="model">Ollama model</label>
+      <input type="text" id="model">
+    </div>
+    <label for="meta_backend">Metadata spreadsheet (tab 2)</label>
+    <select id="meta_backend">
+      <option value="auto">Local AI (Ollama) if running, otherwise rules (free, nothing leaves the computer)</option>
+      <option value="gemini">Google Gemini API (uses the key above; sends each PDF's first and last pages as text)</option>
+      <option value="rules">Rules only (no AI, fastest, more cells to check)</option>
+    </select>
+    <div id="metaGemWarn" class="warnbox" hidden><strong>Demo use only.</strong> For metadata, the text of each PDF's first and last pages is sent to Google.
+      Use public or sample documents only.</div>
+    <label for="meta_model">Ollama model for metadata <span class="hint">(empty = same as alt text)</span></label>
+    <input type="text" id="meta_model" placeholder="e.g. qwen2.5:7b">
+    <label for="lang">Document language</label>
+    <input type="text" id="lang">
+    <p><button id="saveSettings">Save settings</button> <span id="setmsg" class="muted" role="status"></span></p>
+    <p class="muted">Settings apply to files added after saving. The key is stored only on this computer.</p>
+    <p><button class="ghost" id="quit">Close the app</button></p>
+  </details>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const drop = $("#drop"), file = $("#file");
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); file.click(); } };
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => send(e.dataTransfer.files));
+file.onchange = () => { send(file.files); file.value = ""; };
+
+async function send(list) {
+  const pdfs = [...list].filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+  if (!pdfs.length) { $("#upmsg").textContent = "Only PDF files can be added."; return; }
+  const fd = new FormData(); pdfs.forEach(f => fd.append("files", f));
+  $("#upmsg").textContent = `Uploading ${pdfs.length} file(s)…`;
+  try {
+    const r = await fetch("/api/upload", {method: "POST", body: fd});
+    const j = await r.json();
+    $("#upmsg").textContent = `Added ${j.added.length} file(s).` + (j.skipped.length ? ` Skipped (not a PDF): ${j.skipped.join(", ")}` : "");
+  } catch (e) { $("#upmsg").textContent = "Upload failed: " + e.message; }
+  refresh();
+}
+
+function row(j) {
+  let result, score = "", figs = "", acts = "";
+  if (j.state === "done") {
+    const ok = j.status === "ready";
+    result = `<span class="pill ${j.status}">${ok ? "Ready for OAKTRUST" : "Needs review"}</span>` +
+             (j.reasons && j.reasons.length ? `<div class="why">${j.reasons.map(esc).join("; ")}</div>` : "");
+    score = `${Math.round(j.before)} &rarr; <strong>${Math.round(j.after)}</strong>`;
+    figs = j.figures ? `${j.figures}${j.review_figs ? ` <span class="needs_review">(${j.review_figs} to check)</span>` : ""}` : "0";
+    acts = `<a class="btn" href="/job/${j.id}/report">${ok ? "Report" : "Review"}</a><a class="btn ghost" href="/job/${j.id}/pdf">Download PDF</a>`;
+  } else if (j.state === "failed") {
+    result = `<span class="pill failed">Could not process</span><div class="why">${esc(j.error)}</div>`;
+    acts = `<button class="ghost" data-retry="${j.id}">Try again</button><a class="btn ghost" href="/job/${j.id}/error" target="_blank">Details</a>`;
+  } else if (j.state === "processing") {
+    result = `<span class="processing"><span class="spin"></span>Working: ${esc(j.progress || "starting")}</span>`;
+  } else {
+    result = `<span class="queued">Waiting in line</span>`;
+  }
+  if (j.state !== "processing") acts += `<button class="ghost" data-del="${j.id}" aria-label="Remove ${esc(j.name)}">Remove</button>`;
+  return `<tr><td class="name">${esc(j.name)}${j.pages ? `<div class="why">${j.pages} pages</div>` : ""}</td><td>${result}</td><td class="num">${score}</td><td class="num">${figs}</td><td><div class="acts">${acts}</div></td></tr>`;
+}
+
+let timer;
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const r = await fetch("/api/jobs"); const {jobs} = await r.json();
+    $("#rows").innerHTML = jobs.length ? jobs.map(row).join("") : `<tr><td colspan="5" class="empty">No files yet. Drop PDFs above to start.</td></tr>`;
+    const busy = jobs.some(j => j.state === "queued" || j.state === "processing");
+    timer = setTimeout(refresh, busy ? 1500 : 8000);
+  } catch (e) {
+    $("#rows").innerHTML = `<tr><td colspan="5" class="empty">The app is not running. Start it again from the desktop shortcut.</td></tr>`;
+  }
+}
+$("#rows").addEventListener("click", async e => {
+  const d = e.target.closest("[data-del]"), t = e.target.closest("[data-retry]");
+  if (d) { if (!confirm("Remove this file and its results from the list? The original on your computer is not touched.")) return;
+           await fetch("/job/" + d.dataset.del, {method: "DELETE"}); refresh(); }
+  if (t) { await fetch("/job/" + t.dataset.retry + "/retry", {method: "POST"}); refresh(); }
+});
+
+const FIELDS = ["alt_backend","model","lang","gemini_model","meta_backend","meta_model"];
+function showBoxes() {
+  const b = $("#alt_backend").value;
+  $("#gemBox").hidden = b !== "gemini";
+  $("#olBox").hidden = !(b === "auto" || b === "ollama");
+  $("#metaGemWarn").hidden = $("#meta_backend").value !== "gemini";
+  if ($("#meta_backend").value === "gemini") $("#gemBox").hidden = false;
+}
+$("#alt_backend").onchange = showBoxes;
+$("#meta_backend").onchange = showBoxes;
+async function loadStatus() {
+  try {
+    const j = await (await fetch("/api/status")).json(), s = j.settings;
+    if (!document.querySelector("details:not(#batchBox)[open]")) FIELDS.forEach(k => $("#" + k).value = s[k] ?? "");
+    $("#keyhint").textContent = s.gemini_key_hint ? "Saved key " + s.gemini_key_hint : "No key saved";
+    showBoxes();
+    let on = false, text;
+    if (s.alt_backend === "gemini") {
+      on = !j.gemini_error;
+      text = on ? "AI alt text on: Gemini (" + s.gemini_model + ")" :
+             (j.gemini_error === "no API key" ? "Gemini: add an API key in Settings" : "Gemini not working: " + j.gemini_error);
+    } else if (s.alt_backend === "caption" || s.alt_backend === "none") {
+      text = "AI alt text off (settings)";
+    } else {
+      on = j.ollama;
+      text = on ? "AI alt text on: Ollama (" + s.model + ")" : "AI alt text off: captions are used";
+    }
+    $("#ai").innerHTML = `<span class="dot ${on ? "on" : "off"}"></span><span>${esc(text)}</span>`;
+  } catch (e) {}
+}
+async function saveSettings(extra) {
+  const body = Object.assign({}, extra);
+  FIELDS.forEach(k => body[k] = $("#" + k).value);
+  const key = $("#gemini_api_key").value.trim();
+  if (key) body.gemini_api_key = key;
+  $("#setmsg").textContent = "Saving and checking…";
+  await fetch("/api/settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  $("#gemini_api_key").value = "";
+  await loadStatus();
+  $("#setmsg").textContent = "Saved. " + $("#ai").textContent;
+  loadMetaConfig();
+}
+$("#saveSettings").onclick = () => saveSettings({});
+$("#clearKey").onclick = () => saveSettings({clear_key: true});
+$("#quit").onclick = async () => {
+  if (!confirm("Close the app? Files waiting in line will continue next time you open it.")) return;
+  await fetch("/api/quit", {method: "POST"}).catch(() => {});
+  document.body.innerHTML = "<main><h1 style='font-size:20px'>The app is closed.</h1><p>Open it again from the desktop shortcut.</p></main>";
+};
+// ---------- tabs ----------
+const TABS = ["a11y", "meta"];
+function showTab(name, focus) {
+  TABS.forEach(t => {
+    const on = t === name;
+    $("#t-" + t).setAttribute("aria-selected", on); $("#t-" + t).tabIndex = on ? 0 : -1;
+    $("#tab-" + t).hidden = !on;
+  });
+  if (focus) $("#t-" + name).focus();
+  history.replaceState(null, "", name === "a11y" ? location.pathname : "#metadata");
+  if (name === "meta") { loadMetaConfig(); mrefresh(); }
+}
+TABS.forEach((t, i) => {
+  $("#t-" + t).onclick = () => showTab(t);
+  $("#t-" + t).onkeydown = e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") showTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true);
+  };
+});
+
+// ---------- metadata tab ----------
+let metaCfg = null;
+function fieldHtml(col, val) {
+  const fromPdf = metaCfg.from_pdf.includes(col);
+  const id = "bf_" + col.replace(/\W/g, "_");
+  const lab = `<label for="${id}">${esc(col)}${fromPdf ? ' <span class="hint">from PDF; fallback</span>' : ""}</label>`;
+  if (col === "dc.rights") return `<div style="grid-column:1/-1">${lab}<textarea id="${id}" data-col="${esc(col)}" rows="3">${esc(val)}</textarea></div>`;
+  if (col === "dc.type.material") {
+    const opts = [["", "(detect from PDF)"], ...metaCfg.types.map(t => [t, t])];
+    return `<div>${lab}<select id="${id}" data-col="${esc(col)}">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
+  }
+  return `<div>${lab}<input type="text" id="${id}" data-col="${esc(col)}" value="${esc(val)}"></div>`;
+}
+function renderBatch(defaults) {
+  $("#batchFields").innerHTML = metaCfg.order.map(k => fieldHtml(k, defaults[k] ?? "")).join("");  // template column order
+}
+function batchValues() {
+  const o = {}; document.querySelectorAll("#batchFields [data-col]").forEach(el => o[el.dataset.col] = el.value); return o;
+}
+async function loadMetaConfig() {
+  try {
+    const c = await (await fetch("/api/meta/config")).json(), first = !metaCfg;
+    metaCfg = c;
+    if (first || !$("#batchBox").open) renderBatch(c.defaults);
+    $("#metaEngine").innerHTML = `Engine: <strong>${esc(c.engine)}</strong> (change in Settings below).`;
+    $("#fromReady").textContent = `Use ready files (${c.accessible})`; $("#fromReady").disabled = !c.accessible;
+    $("#fromAll").textContent = `Use all finished files (${c.accessible_all})`; $("#fromAll").disabled = !c.accessible_all;
+  } catch (e) {}
+}
+$("#saveBatch").onclick = async () => {
+  const r = await fetch("/api/meta/defaults", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(batchValues())});
+  renderBatch((await r.json()).defaults); $("#batchmsg").textContent = "Saved. New uploads will use these values.";
+};
+$("#resetBatch").onclick = async () => {
+  if (!confirm("Reset the batch settings to the standard values from config.yaml?")) return;
+  const r = await fetch("/api/meta/defaults/reset", {method: "POST"});
+  renderBatch((await r.json()).defaults); $("#batchmsg").textContent = "Reset to standard values.";
+};
+
+const mdrop = $("#mdrop"), mfile = $("#mfile");
+mdrop.onclick = () => mfile.click();
+mdrop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mfile.click(); } };
+["dragenter","dragover"].forEach(ev => mdrop.addEventListener(ev, e => { e.preventDefault(); mdrop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => mdrop.addEventListener(ev, e => { e.preventDefault(); mdrop.classList.remove("over"); }));
+mdrop.addEventListener("drop", e => msend(e.dataTransfer.files));
+mfile.onchange = () => { msend(mfile.files); mfile.value = ""; };
+
+async function msend(list) {
+  const ok = [...list].filter(f => /\.(pdf|zip)$/i.test(f.name));
+  if (!ok.length) { $("#mupmsg").textContent = "Only PDF files or .zip files can be added."; return; }
+  const fd = new FormData(); ok.forEach(f => fd.append("files", f)); fd.append("batch", JSON.stringify(batchValues()));
+  $("#mupmsg").textContent = `Uploading ${ok.length} file(s)…`;
+  try {
+    const r = await fetch("/api/meta/upload", {method: "POST", body: fd}), j = await r.json();
+    $("#mupmsg").textContent = r.ok ? "Added. The spreadsheet appears below when it's ready." : j.error;
+  } catch (e) { $("#mupmsg").textContent = "Upload failed: " + e.message; }
+  mrefresh();
+}
+async function fromAccessible(status) {
+  const r = await fetch("/api/meta/from-accessible", {method: "POST", headers: {"Content-Type": "application/json"},
+                         body: JSON.stringify({status, batch: batchValues()})});
+  const j = await r.json();
+  $("#mupmsg").textContent = r.ok ? "Added. The spreadsheet lists each file under its _accessible.pdf name." : j.error;
+  mrefresh();
+}
+$("#fromReady").onclick = () => fromAccessible("ready");
+$("#fromAll").onclick = () => fromAccessible("all");
+
+const open_ = new Set();
+function mrow(b) {
+  let result, acts = "";
+  const c = b.counts || {};
+  if (b.state === "done") {
+    result = `<span class="pill ready">Spreadsheet ready</span><div class="why">` +
+      `<span class="OK">${c.OK || 0} OK</span> · <span class="CHECK">${c.CHECK || 0} to check</span>` +
+      (c.ERROR ? ` · <span class="ERROR">${c.ERROR} failed</span>` : "") +
+      (b.skipped && b.skipped.length ? ` · ${b.skipped.length} non-PDF skipped` : "") + `</div><div class="why">${esc(b.engine || "")}</div>`;
+    acts = `<a class="btn" href="/api/meta/batch/${b.id}/xlsx">Download spreadsheet</a>` +
+           `<button class="ghost" data-mdet="${b.id}" aria-expanded="${open_.has(b.id)}">${open_.has(b.id) ? "Hide" : "Preview"}</button>`;
+  } else if (b.state === "failed") {
+    result = `<span class="pill failed">Could not finish</span><div class="why">${esc(b.error)}</div>`;
+    acts = `<button class="ghost" data-mretry="${b.id}">Try again</button><a class="btn ghost" href="/api/meta/batch/${b.id}/error" target="_blank">Details</a>`;
+  } else if (b.state === "processing") {
+    result = `<span class="processing"><span class="spin"></span>Working: ${esc(b.progress || "starting")}</span>` +
+             (b.engine ? `<div class="why">${esc(b.engine)}</div>` : "");
+  } else {
+    result = `<span class="queued">Waiting in line</span>`;
+  }
+  if (b.state !== "processing") acts += `<button class="ghost" data-mdel="${b.id}" aria-label="Remove ${esc(b.name)}">Remove</button>`;
+  const when = new Date(b.created * 1000).toLocaleString([], {dateStyle: "medium", timeStyle: "short"});
+  return `<tr><td class="name">${esc(b.name)}<div class="why">${when}</div></td><td>${result}</td>` +
+         `<td class="num">${b.total || ""}</td><td><div class="acts">${acts}</div></td></tr>` +
+         (open_.has(b.id) ? `<tr class="detail"><td colspan="4" id="det-${b.id}">Loading…</td></tr>` : "");
+}
+async function loadDetail(id) {
+  const {records} = await (await fetch(`/api/meta/batch/${id}`)).json(), cell = $("#det-" + id);
+  if (!cell) return;
+  cell.innerHTML = `<table><thead><tr><th>File</th><th>Status</th><th>Title</th><th>Creator</th><th>Date</th><th>Type</th><th>To check</th></tr></thead><tbody>` +
+    records.map(r => `<tr><td>${esc(r.file)}</td><td class="${r.status}">${r.status}</td><td>${esc(r.title)}</td><td>${esc(r.creator)}</td>` +
+                     `<td class="num">${esc(r.date)}</td><td>${esc(r.type)}</td><td class="why">${esc(r.check)}</td></tr>`).join("") + `</tbody></table>`;
+}
+let mtimer;
+async function mrefresh() {
+  clearTimeout(mtimer);
+  try {
+    const {batches} = await (await fetch("/api/meta/batches")).json();
+    $("#mrows").innerHTML = batches.length ? batches.map(mrow).join("") :
+      `<tr><td colspan="4" class="empty">No spreadsheets yet. Drop PDFs or a zip above, or use the files from tab 1.</td></tr>`;
+    open_.forEach(id => loadDetail(id));
+    const busy = batches.some(b => b.state === "queued" || b.state === "processing");
+    if (!$("#tab-meta").hidden) mtimer = setTimeout(mrefresh, busy ? 1500 : 8000);
+  } catch (e) {
+    $("#mrows").innerHTML = `<tr><td colspan="4" class="empty">The app is not running. Start it again from the desktop shortcut.</td></tr>`;
+    if (!$("#tab-meta").hidden) mtimer = setTimeout(mrefresh, 5000);  // it may still be starting up
+  }
+}
+$("#mrows").addEventListener("click", async e => {
+  const d = e.target.closest("[data-mdel]"), t = e.target.closest("[data-mretry]"), v = e.target.closest("[data-mdet]");
+  if (d) { if (!confirm("Remove this spreadsheet and its uploaded files from the list?")) return;
+           await fetch("/api/meta/batch/" + d.dataset.mdel, {method: "DELETE"}); open_.delete(d.dataset.mdel); mrefresh(); }
+  if (t) { await fetch(`/api/meta/batch/${t.dataset.mretry}/retry`, {method: "POST"}); mrefresh(); }
+  if (v) { open_.has(v.dataset.mdet) ? open_.delete(v.dataset.mdet) : open_.add(v.dataset.mdet); mrefresh(); }
+});
+
+refresh(); loadStatus(); setInterval(loadStatus, 30000);
+showTab(location.hash === "#metadata" ? "meta" : "a11y");
+</script>
+</body>
+</html>
